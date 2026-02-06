@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pix Master Trolagem</title>
+    <style>
+        * { touch-action: manipulation; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: #000; 
+            color: white; 
+            padding: 20px;
+            display: flex; justify-content: center;
+        }
+        .app-card { 
+            background: #121212; width: 100%; max-width: 400px;
+            padding: 25px; border-radius: 25px; 
+            border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        h2 { color: #00d1b2; text-align: center; margin-bottom: 20px; }
+        label { font-size: 12px; color: #888; display: block; margin-top: 10px; }
+        input, select { 
+            width: 100%; padding: 12px; margin-top: 5px; 
+            border-radius: 10px; border: 1px solid #333; 
+            background: #1e1e1e; color: white; font-size: 16px;
+        }
+        button { 
+            width: 100%; padding: 18px; background: #00d1b2; 
+            color: black; border: none; border-radius: 15px; 
+            font-weight: bold; margin-top: 25px; font-size: 16px;
+            transition: 0.3s;
+        }
+        button:active { transform: scale(0.98); background: #00b89c; }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    <h2>Pix Prank 3.0</h2>
+    
+    <label>Selecione o Banco:</label>
+    <select id="banco">
+        <option value="Nubank">Nubank</option>
+        <option value="PicPay">PicPay</option>
+        <option value="Itaú">Itaú</option>
+        <option value="Banco Inter">Banco Inter</option>
+        <option value="C6 Bank">C6 Bank</option>
+        <option value="Caixa">Caixa Econômica</option>
+        <option value="Bradesco">Bradesco</option>
+        <option value="Santander">Santander</option>
+    </select>
+
+    <label>Nome de quem envia:</label>
+    <input type="text" id="nome" value="Neymar Jr">
+
+    <label>Valor (R$):</label>
+    <input type="text" id="valor" value="25.000,00">
+
+    <label>Quantas vezes enviar?</label>
+    <input type="number" id="quantidade" value="1">
+
+    <label>Tempo de espera (segundos):</label>
+    <input type="number" id="tempo" value="5">
+
+    <button onclick="agendar()">AGENDAR TROLAGEM</button>
+</div>
+
+<script>
+    // Dicionário de ícones para ficar real
+    const icones = {
+        "Nubank": "https://img.stackshare.io/service/11413/nubank-logo.png",
+        "PicPay": "https://logodownload.org/wp-content/uploads/2018/05/picpay-logo-4.png",
+        "Itaú": "https://logodownload.org/wp-content/uploads/2014/05/itau-logo-7.png",
+        "Banco Inter": "https://logodownload.org/wp-content/uploads/2018/01/banco-inter-logo-5.png",
+        "C6 Bank": "https://logodownload.org/wp-content/uploads/2019/09/c6-bank-logo.png",
+        "Caixa": "https://logodownload.org/wp-content/uploads/2014/01/caixa-economica-logo-11.png",
+        "Bradesco": "https://logodownload.org/wp-content/uploads/2014/05/bradesco-logo-7.png",
+        "Santander": "https://logodownload.org/wp-content/uploads/2014/05/santander-logo-7.png"
+    };
+
+    function agendar() {
+        if (!("Notification" in window)) {
+            alert("Este navegador não suporta notificações.");
+            return;
+        }
+
+        Notification.requestPermission().then(permission => {
+            if (permission === "granted") {
+                const banco = document.getElementById('banco').value;
+                const nome = document.getElementById('nome').value;
+                const valor = document.getElementById('valor').value;
+                const qtd = parseInt(document.getElementById('quantidade').value);
+                const delay = parseInt(document.getElementById('tempo').value) * 1000;
+
+                alert(`Trolagem ativada! A primeira notificação chegará em ${delay/1000}s.`);
+
+                setTimeout(() => {
+                    let count = 0;
+                    const interval = setInterval(() => {
+                        if (count >= qtd) {
+                            clearInterval(interval);
+                            return;
+                        }
+                        
+                        enviarNotificacao(banco, nome, valor);
+                        count++;
+                    }, 3000); // Intervalo de 3 segundos entre cada notificação
+                }, delay);
+            } else {
+                alert("Você negou a permissão de notificações.");
+            }
+        });
+    }
+
+    function enviarNotificacao(banco, nome, valor) {
+        let msg = `Você recebeu um Pix de R$ ${valor} de ${nome}.`;
+        
+        // Ajuste de mensagem específica para o PicPay que é diferente
+        if(banco === "PicPay") {
+            msg = `${nome} te enviou um PicPay de R$ ${valor}.`;
+        }
+
+        const n = new Notification(banco, {
+            body: msg,
+            icon: icones[banco],
+            badge: icones[banco],
+            tag: Math.random() // Garante que as notificações não se agrupem
+        });
+
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+</script>
+</body>
+</html>
